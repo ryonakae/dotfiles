@@ -283,6 +283,16 @@
   },
   "defaultAutoPull": true,
   "defaultModelSelection": {
+    "instanceId": "antigravity",
+    "model": "gemini-4-neon",
+    "options": [
+      {
+        "id": "thought_level",
+        "value": "medium"
+      }
+    ]
+  },
+  "fallbackModelSelection": {
     "instanceId": "claudeAgent",
     "model": "claude-opus-5-5",
     "options": [
@@ -292,11 +302,6 @@
       }
     ]
   },
-  "fallbackModelSelection": {
-    "instanceId": "codex",
-    "model": "gpt-6.2-sol"
-  },
-  "defaultRuntimeMode": "auto",
   "projectSettingsFolded": true,
   "enableAgentDeviceAccess": true,
   "enableDeviceSupport": true,
