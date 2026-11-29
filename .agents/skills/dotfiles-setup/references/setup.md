@@ -11,8 +11,6 @@
 | 共通 runtime | `config/.config/mise/config.base.toml`。mise の exact 版 |
 | 外部スキル・fish / Yazi plugin | 構成別 mise の repos と配置宣言（fish は glob、他は選択） |
 | macOS preferences | 構成別 mise の defaults と `scripts/macos-settings.sh` |
-| Hermes 本体 | `mise.hermes.toml` の repos・task、指定 fork の標準 shell installer |
-| Hermes gateway | fork 標準の `hermes gateway` が生成する launchd 定義 |
 | T3 Code | `config/.t3/userdata/settings.json`。キーバインド・秘密・state・client / desktop 設定は管理外 |
 
 - Bash / fish / mise / usage は Homebrew。mise は更新可能だが、共通 runtime の指定版は setup で変更しない。Intel 用 Homebrew は追加しない。
@@ -27,7 +25,7 @@
 - 対象 checkout と `-E` で構成を固定し、継承された `MISE_ENV` や別 cwd による追加構成・プロジェクト設定の混入を防ぐ。private 単独を共通設定・runtime の導入に読み替えない。
 - 確認語は、最初の全体承認と dry-run 後の配置承認の2回。単独実行時の確認は残す。
 - 外部 source の初回取得前に full dry-run 成功を必須にしない。
-- private だけ Hermes 用宣言を trust し、install task を呼ぶ。完了判定は既知 checkout の origin/branch・標準完了 marker の HEAD・実行ファイルを照合する。通常 repos 更新と分離し、`command -v hermes` で導入判定しない。包括的な `mise upgrade` を setup に入れない。
+- 包括的な `mise upgrade` を setup に入れない。
 - サービスの自動停止・再開、Dock/端末の自動再起動、cleanup を setup に追加しない。macOS 設定の画面反映は完了時に Mac の再起動を案内する。setup の再実行を無変更の冪等操作と説明しない。
 
 ### 実機操作の承認
@@ -83,16 +81,6 @@ cask などがキャッシュを失効させて更新に失敗した場合は、
 ## エージェントと常駐サービス
 
 手順は[アプリ別設定](../../../../docs/apps.md)、環境変数は[環境変数の管理](../../../../docs/secrets.md)。
-
-### Hermes
-
-- 専用 mise task から `ryonakae/hermes-agent` の `ryonakae` ブランチの標準 installer を呼ぶ。checkout は `~/Dev/personal/hermes-agent`（データの置き場 `~/.hermes` の外）に置く。独自 plugin・依存ビルド処理は追加しない。通常 setup は初回だけ、更新は別 task。dirty・未知・途中状態では停止し、復旧は[標準段階の手動実行](../../../../docs/troubleshooting.md#hermes-の導入更新が途中で止まった)で行う。
-- 初回だけ `venv` 段階（Python の準備）を実行し、更新では依存の同期から始める。標準完了 marker は操作前に無効化し、全対象段階の成功後だけ作成する。自動 stash/reset・retry・rollback は行わず、同時 setup/install/update は避ける。
-- installer の `python-deps`・`products`・`complete` 段階を使い、`config`（初期設定の生成）・gateway・Desktop 段階は呼ばない。PATH 追記が fish の既存設定で不要になるよう `SHELL` を fish に固定して呼び、`config.fish` に `~/.local/bin` の `fish_add_path` 行がなければ導入前に止める。専用 uv/runtime は標準 installer に任せ、共通 runtime の exact pin を変えない。agent-browser・cua-driver は Hermes が固定した版を installer に管理させ（cua-driver は PATH の別実体を使わない）、依存 fallback の警告は隠さない。
-- 起動時の自動導入・更新、PATH の別 Hermes への fallback、Hermes の cwd 変更を追加しない。
-- gateway の登録・起動・停止は導入後にユーザーが `hermes gateway install|start|stop` で行う。setup・task から呼ばず、plist を dotfiles で生成・配置しない。
-- 追加依存・全機能確認を導入の前提にしない。
-- installer の全体 main、別 venv 管理を重ねない。
 
 ### T3 Code
 

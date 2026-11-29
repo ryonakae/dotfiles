@@ -7,11 +7,11 @@ macOS 用の個人設定。ユーザー向け手順の入口は [README.md](READ
 - ホーム側を経由せず、`config/` 内の正本を編集する。配置・外部 repos・macOS defaults は構成別 `mise.<name>.toml`、アプリ一覧は `brew/Brewfile.<name>`。ルート `mise.toml` は構成非依存のみとし、共通リソースは `mise.default.toml` に置く。コピー運用・独自配置ツールを追加しない。
 - 本文編集は即時反映。配置の追加・削除は mise を使い、個別リンクや管理ディレクトリの削除・改名は、宣言を消す前に標準 unapply する。HOME 一括の symlink-each は使わない。
 - 全体入口は setup のみ。全構成を明示し、private/work へ default を自動追加しない。部分操作・明示更新は標準 brew / mise。setup に cleanup・サービス再起動を追加しない。
-- 共通 runtime の exact 版を維持し、Hermes は専用 mise task から指定 fork の標準 installer で初回導入する。本体更新は別 task。通常 repos 更新へ混ぜず、起動時に導入・更新しない。外部スキル・fish/Yazi plugin は取得元ブランチの最新版追従を許容する。
+- 共通 runtime の exact 版を維持する。外部スキル・fish/Yazi plugin は取得元ブランチの最新版追従を許容する。
 - 未知の実体を force で置換しない。自動再試行・rollback は追加しない。
 - 非秘密の適用対象定義は Git 管理する。マシン固有値・秘密は Git 管理外の実ファイルへ置き、値のない `*.example` だけを管理する。
 - 共通エージェント指示の正本は `config/.agents/AGENTS.md`。各エージェント側の symlink を実ファイルに置き換えない。
-- Hermes の認証・memory・session・`.env`・自己更新する hooks / cron / skills、T3 Code の secrets・state・client / desktop 設定は管理対象に加えない。
+- T3 Code の secrets・state・client / desktop 設定は管理対象に加えない。
 - T3 Code で変更をコミット・push したら、操作中の PC 以外の、dotfiles を利用している PC にも同期し、対象ファイルと HOME 側の参照への反映を確認する。別マシンの操作には [use-t3-code の Linked environment 手順](config/.agents/skills/use-t3-code/references/linked-environments.md)を使う。commit-only・同期不要の指定は優先する。接続不能、未コミット変更との衝突、追加の設定移行がある場合はその PC への同期を止め、未完了の理由を報告する。
 
 ## 検証
@@ -39,5 +39,4 @@ macOS 用の個人設定。ユーザー向け手順の入口は [README.md](READ
 ## 起動・保護設定
 
 - エージェントは T3 Code から起動し、危険な操作は T3 Code の権限モードで止める。起動 wrapper や独自 sandbox を追加しない。
-- 秘密は T3 Code の provider ごとの Environment variables と `~/.hermes/.env` に置く。値の登録・移行はユーザーが行う。
-- Hermes の gateway は fork 標準の `hermes gateway` で操作する。自動停止・再開・状態保存を適用処理に追加しない。
+- 秘密は T3 Code の provider ごとの Environment variables に置く。値の登録・移行はユーザーが行う。

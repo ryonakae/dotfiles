@@ -38,9 +38,7 @@ class SetupCliTests(unittest.TestCase):
       path = self.root / 'config' / name
       path.parent.mkdir(parents=True, exist_ok=True)
       path.write_text('fixture\n')
-    (self.root / 'mise.hermes.toml').write_text('# Hermes lifecycle\n')
-    for name in ('hermes-install.py', 'macos-settings.sh'):
-      (self.root / 'scripts' / name).write_text('fixture\n')
+    (self.root / 'scripts/macos-settings.sh').write_text('fixture\n')
     prefix = base / 'homebrew'
     (prefix / 'bin').mkdir(parents=True)
     for name in ('brew', 'mise', 'uv'):
@@ -110,10 +108,9 @@ class SetupCliTests(unittest.TestCase):
         self.run.assert_not_called()
         self.prompt.assert_not_called()
 
-  def test_private_only_installs_hermes_without_default_tools_or_runtimes(self):
+  def test_private_only_applies_private_without_default_tools_or_runtimes(self):
     self.invoke('private')
     mise = [str(self.module.MISE), '-C', str(self.root), '-E', 'private']
-    hermes_mise = [str(self.module.MISE), '-C', str(self.root), '-E', 'hermes']
     self.assertEqual(self.commands(), [
       ['/usr/bin/xcode-select', '-p'],
       ['/usr/bin/sudo', '-v'],
@@ -123,32 +120,26 @@ class SetupCliTests(unittest.TestCase):
       [*mise, 'bootstrap', 'repos', 'update', '--yes'],
       [*mise, 'dot', 'apply', '--dry-run'],
       [*mise, 'dot', 'apply', '--yes'],
-      [*hermes_mise, 'trust', str(self.root / 'mise.hermes.toml')],
-      [*hermes_mise, 'run', 'hermes:install', '--yes'],
       ['/usr/bin/sudo', '-v'],
       [*mise, 'bootstrap', 'macos', 'defaults', 'apply', '--yes'],
       ['/bin/bash', str(self.root / 'scripts/macos-settings.sh'), 'private', '--yes'],
     ])
     self.assertEqual([c.args[0] for c in self.prompt.call_args_list if "'setup'" in c.args[0]], [self.prompt.call_args_list[0].args[0]])
     self.assertEqual(len(self.prompt.call_args_list), 2)
-    self.assertIn('Trust only this Hermes declaration', self.module.sys.stdout.getvalue())
     self.assertIn('Restart the Mac', self.module.sys.stdout.getvalue())
     dryrun = next(c for c in self.run.call_args_list if '--dry-run' in c.args[0])
     self.assertEqual(dryrun.kwargs['timeout'], 60)
     for call in self.run.call_args_list:
       if call.args[0][0] == str(self.module.MISE):
         self.assertEqual(call.kwargs['cwd'], self.root)
-        self.assertEqual(call.kwargs['env']['MISE_ENV'], 'hermes' if call.args[0][:5] == hermes_mise else 'private')
+        self.assertEqual(call.kwargs['env']['MISE_ENV'], 'private')
     self.assertIn('Setup complete:', self.module.sys.stdout.getvalue())
     self.assertFalse(any(t.name == 'dotfiles-sudo-refresh' for t in threading.enumerate()))
 
-  def test_default_only_installs_runtimes_without_hermes(self):
-    for name in ('mise.hermes.toml', 'scripts/hermes-install.py'):
-      (self.root / name).unlink()
+  def test_default_only_installs_runtimes(self):
     self.invoke('default')
     commands = self.commands()
     self.assertTrue(any(c[-5:] == ['node', 'python', 'ruby', 'bun', 'aqua:aws/aws-cli'] for c in commands))
-    self.assertFalse(any('hermes:install' in c or c[0] == '/usr/bin/python3' for c in commands))
     mise = [str(self.module.MISE), '-C', str(self.root), '-E', 'default']
     runtimes = next(i for i, c in enumerate(commands) if 'node' in c)
     shell = commands.index([*mise, 'bootstrap', 'user', 'apply', '--yes'])
@@ -169,7 +160,7 @@ class SetupCliTests(unittest.TestCase):
     self.invoke('default')
     self.assertEqual(seen, [True])
 
-  def test_default_is_explicit_and_installs_home_runtimes_before_first_hermes(self):
+  def test_default_is_explicit_and_installs_home_runtimes_before_macos_settings(self):
     self.invoke('private', 'default')
     commands = self.commands()
     bundles = [c for c in commands if 'bundle' in c]
@@ -177,22 +168,14 @@ class SetupCliTests(unittest.TestCase):
       '--file=' + str(self.root / 'brew/Brewfile.private'),
       '--file=' + str(self.root / 'brew/Brewfile.default'),
     ])
-    hermes_mise = [str(self.module.MISE), '-C', str(self.root), '-E', 'hermes']
-    hermes_task = [*hermes_mise, 'run', 'hermes:install', '--yes']
-    hermes_trust = [*hermes_mise, 'trust', str(self.root / 'mise.hermes.toml')]
     for command in commands:
       if '-E' in command:
-        expected = 'hermes' if command in (hermes_task, hermes_trust) else 'private,default'
-        self.assertEqual(command[command.index('-E') + 1], expected)
+        self.assertEqual(command[command.index('-E') + 1], 'private,default')
     installs = [c for c in commands if 'install' in c]
     self.assertEqual(installs, [
       [str(self.module.MISE), '-C', str(self.home), 'install', 'node', 'python', 'ruby', 'bun', 'aqua:aws/aws-cli'],
     ])
-    self.assertIn(hermes_task, commands)
-    self.assertIn(hermes_trust, commands)
-    self.assertLess(commands.index(installs[0]), commands.index(hermes_trust))
-    self.assertLess(commands.index(hermes_trust), commands.index(hermes_task))
-    self.assertLess(commands.index(hermes_task), next(i for i, c in enumerate(commands) if 'defaults' in c))
+    self.assertLess(commands.index(installs[0]), next(i for i, c in enumerate(commands) if 'defaults' in c))
     self.assertEqual([c[2] for c in commands if c[0] == '/bin/bash'], ['private', 'default'])
     for call in self.run.call_args_list:
       if 'install' in call.args[0]:
@@ -200,13 +183,9 @@ class SetupCliTests(unittest.TestCase):
         self.assertEqual(call.kwargs['env']['MISE_ENV'], '')
         self.assertEqual(call.kwargs['env']['MISE_GLOBAL_CONFIG_FILE'], str(self.root / 'config/.config/mise/config.base.toml'))
         self.assertEqual(call.kwargs['env']['MISE_CEILING_PATHS'], str(self.home))
-      elif call.args[0] in (hermes_task, hermes_trust):
-        self.assertEqual(call.kwargs['cwd'], self.root)
-        self.assertEqual(call.kwargs['env']['MISE_ENV'], 'hermes')
-        self.assertEqual(call.kwargs['env']['MISE_GLOBAL_CONFIG_FILE'], str(self.root / 'mise.toml'))
     self.assertEqual((self.home / '.config/mise/config.toml').readlink(), self.root / 'config/.config/mise/config.base.toml')
 
-  def test_custom_mise_data_directory_is_shared_by_runtime_and_hermes_operations(self):
+  def test_custom_mise_data_directory_is_shared_by_mise_operations(self):
     data = str(self.home / 'custom mise data')
     with patch.dict(os.environ, {'MISE_DATA_DIR': data, 'MISE_CONFIG_FILE': '/unselected/mise.toml'}):
       self.invoke('default', 'private')
@@ -217,7 +196,6 @@ class SetupCliTests(unittest.TestCase):
       self.assertEqual(call.kwargs['env'].get('MISE_DATA_DIR'), data)
       self.assertNotIn('MISE_CONFIG_FILE', call.kwargs['env'])
     self.assertTrue(any('node' in call.args[0] for call in calls))
-    self.assertEqual(sum('hermes:install' in call.args[0] for call in calls), 1)
 
   def test_declared_host_user_and_home_must_match_account_and_environment(self):
     for mismatch in ('username', 'declared home', 'environment home'):
@@ -296,7 +274,7 @@ class SetupCliTests(unittest.TestCase):
     self.assertIn(f'eval "$({self.module.BREW} shellenv)"', self.module.sys.stdout.getvalue())
 
   def test_all_selected_declarations_exist_before_any_command_and_report_preflight_failure(self):
-    for missing in ('brew/Brewfile.private', 'mise.private.toml', 'mise.hermes.toml', 'scripts/hermes-install.py'):
+    for missing in ('brew/Brewfile.private', 'mise.private.toml'):
       with self.subTest(missing=missing):
         path = self.root / missing
         before = path.read_bytes()
@@ -345,7 +323,7 @@ class SetupCliTests(unittest.TestCase):
 
   def test_each_command_failure_stops_later_stages_and_reports_partial_completion(self):
     for failing in ('clt', 'sudo', 'bundle', 'trust', 'repos', 'dry-run', 'apply',
-                    'runtimes', 'hermes-trust', 'hermes-install', 'defaults', 'login-shell', 'supplement'):
+                    'runtimes', 'defaults', 'login-shell', 'supplement'):
       with self.subTest(failing=failing):
         self.run.reset_mock()
         self.module.sys.stdout.truncate(0)
@@ -360,9 +338,7 @@ class SetupCliTests(unittest.TestCase):
             'dry-run': '--dry-run' in command,
             'apply': 'dot' in command and '--yes' in command,
             'runtimes': command[-5:] == ['node', 'python', 'ruby', 'bun', 'aqua:aws/aws-cli'],
-            'hermes-trust': 'trust' in command and command[-1] == str(self.root / 'mise.hermes.toml'),
             'login-shell': command[-3:] == ['user', 'apply', '--yes'],
-            'hermes-install': 'hermes:install' in command,
             'defaults': 'defaults' in command,
             'supplement': command[0] == '/bin/bash',
           }[failing]
@@ -378,23 +354,6 @@ class SetupCliTests(unittest.TestCase):
         self.assertIn('Completed:', self.module.sys.stderr.getvalue())
         self.assertNotIn('Setup complete:', self.module.sys.stdout.getvalue())
         self.assertFalse(any(t.name == 'dotfiles-sudo-refresh' for t in threading.enumerate()))
-
-  def test_hermes_files_changed_after_setup_confirmation_stop_before_task(self):
-    for changed in ('mise.hermes.toml', 'scripts/hermes-install.py'):
-      with self.subTest(changed=changed):
-        self.run.reset_mock()
-        path = self.root / changed
-        before = path.read_bytes()
-        def run(command, **kwargs):
-          if command[-3:] == ['dot', 'apply', '--yes']:
-            path.write_text('changed after setup confirmation\n')
-          return self.run_command(command, **kwargs)
-        self.run.side_effect = run
-        with self.assertRaisesRegex(ValueError, 'changed after confirmation'):
-          self.invoke('private')
-        self.assertFalse(any('hermes:install' in c or 'defaults' in c for c in self.commands()))
-        self.assertFalse(any('trust' in c and c[-1] == str(self.root / 'mise.hermes.toml') for c in self.commands()))
-        path.write_bytes(before)
 
   def test_dry_run_timeout_preserves_existing_home_and_does_not_apply(self):
     marker = self.home / 'unmanaged-file'
@@ -444,8 +403,6 @@ class SetupCliTests(unittest.TestCase):
   def test_work_only_ignores_unselected_declarations_and_default_runtimes(self):
     (self.root / 'mise.default.toml').unlink()
     (self.root / 'brew/Brewfile.default').unlink()
-    (self.root / 'mise.hermes.toml').unlink()
-    (self.root / 'scripts/hermes-install.py').unlink()
     self.invoke('work')
     self.assertFalse(any('install' in c for c in self.commands()))
     self.assertEqual([c[2] for c in self.commands() if c[0] == '/bin/bash'], ['work'])
@@ -468,7 +425,7 @@ class SetupCliTests(unittest.TestCase):
         self.assertEqual(call.kwargs['cwd'], self.root)
         environment = call.kwargs['env']
         self.assertEqual(environment['MISE_ENV'], call.args[0][call.args[0].index('-E') + 1])
-        self.assertIn(environment['MISE_ENV'], ('private', 'hermes'))
+        self.assertEqual(environment['MISE_ENV'], 'private')
         self.assertEqual(environment['MISE_GLOBAL_CONFIG_FILE'], str(self.root / 'mise.toml'))
         self.assertEqual(environment['MISE_SYSTEM_CONFIG_FILE'], str(self.root / 'mise.toml'))
         self.assertEqual(environment['MISE_CEILING_PATHS'], str(self.root.parent))

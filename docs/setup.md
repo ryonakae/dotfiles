@@ -64,13 +64,13 @@ macOS 設定は [mise.default.toml](../mise.default.toml)などの構成別宣�
 bash scripts/dotfiles.sh setup default private
 ```
 
-選択した Brewfile、外部リポジトリ、設定リンク、共通 runtime、未導入の Hermes、macOS 設定、ログインシェルを順に適用する。共通 runtime・fish へのログインシェル変更は `default`、Hermes の導入は `private` を選択した場合だけ。
+選択した Brewfile、外部リポジトリ、設定リンク、共通 runtime、macOS 設定、ログインシェルを順に適用する。共通 runtime・fish へのログインシェル変更は `default` を選択した場合だけ。
 
 表示された対象と確認に応答する。
 
 | 表示された確認 | 進めてよい条件 | 入力 |
 |---|---|---|
-| 全体 setup | 対象ユーザー・checkout・構成・更新範囲、Homebrew の導入（未導入時）、信頼する mise 宣言の全文、電源設定・ログインシェル・Hermes の対象が正しい | `setup` |
+| 全体 setup | 対象ユーザー・checkout・構成・更新範囲、Homebrew の導入（未導入時）、信頼する mise 宣言の全文、電源設定・ログインシェルの対象が正しい | `setup` |
 | リンクの配置 | dry-run の配置予定に不明なファイルや衝突がない | `apply` |
 
 ほかに止まるのは、パスワードの入力だけ。Karabiner に既存設定がある場合は、配置前に[Karabiner の手順](apps.md#karabiner)を確認する。

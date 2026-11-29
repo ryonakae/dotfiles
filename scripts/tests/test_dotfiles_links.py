@@ -69,14 +69,6 @@ class DotfilesLinksTests(unittest.TestCase):
                           cwd=self.base, env=self.env, capture_output=True,
                           text=True, timeout=30)
 
-  def test_hermes_files_are_private_links(self):
-    result = self.mise('apply', '--yes')
-    self.assertEqual(result.returncode, 0, result.stderr)
-    self.assertFalse(os.path.lexists(self.home / '.hermes'))
-    result = self.mise('apply', '--yes', profile='private')
-    self.assertEqual(result.returncode, 0, result.stderr)
-    self.assertEqual((self.home / '.hermes/SOUL.md').readlink(), self.repo / 'config/.hermes/SOUL.md')
-
   def test_private_only_does_not_apply_default_links(self):
     self.source('.vimrc')
     self.source('.config/mise/config.base.toml')

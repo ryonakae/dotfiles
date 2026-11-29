@@ -1,6 +1,1 @@
 # This profile does not implicitly include default.
-
-[dotfiles."~/.hermes"]
-source = "config/.hermes"
-mode = "symlink-each"
-manifest = "git"

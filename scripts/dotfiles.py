@@ -127,8 +127,6 @@ def setup(configurations):
   protected = [*declarations, *brewfiles, ROOT / 'scripts/macos-settings.sh']
   if 'default' in configurations:
     protected.append(ROOT / 'config/.config/mise/config.base.toml')
-  if 'private' in configurations:
-    protected += [ROOT / 'mise.hermes.toml', ROOT / 'scripts/hermes-install.py']
   snapshot = {}
   environment = {key: value for key, value in os.environ.items()
                  if not key.startswith('MISE_') or key == 'MISE_DATA_DIR'}
@@ -166,7 +164,6 @@ def setup(configurations):
                        PATH=f'{BREW.parent}:{BREW.parents[1] / "sbin"}:' + environment.get('PATH', '/usr/bin:/bin'))
     subprocess.run(['/usr/bin/xcode-select', '-p'], check=True, stdout=subprocess.PIPE, text=True)
     installer_url = 'https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh'
-    hermes_declaration = ROOT / 'mise.hermes.toml'
     print(f'Checkout: {ROOT}\nTarget user: {user.pw_name} ({home})')
     print('Configurations (in order): ' + ', '.join(configurations))
     if not executable(BREW):
@@ -176,9 +173,6 @@ def setup(configurations):
       print(f'Trust only this declaration: {path}\n{snapshot[path].decode("utf-8")}')
     if 'default' in configurations:
       print('Changes the login shell to /opt/homebrew/bin/fish (chsh may ask for the password).')
-    if 'private' in configurations:
-      print(f'Trust only this Hermes declaration: {hermes_declaration}\n{snapshot[hermes_declaration].decode("utf-8")}')
-      print('Installs Hermes with its standard installer stages when absent.')
     print('No cleanup, service restart, automatic retry or rollback is performed. Placement is confirmed again after the dry-run.')
     confirm('setup', 'approve this complete setup scope')
     check_declarations()
@@ -226,11 +220,6 @@ def setup(configurations):
                       MISE_GLOBAL_CONFIG_FILE=str(ROOT / 'config/.config/mise/config.base.toml'))
       home_mise = [str(MISE), '-C', str(home)]
       run('mise runtimes', [*home_mise, 'install', 'node', 'python', 'ruby', 'bun', 'aqua:aws/aws-cli'], cwd=home, env=home_env)
-    if 'private' in configurations:
-      hermes_mise = [str(MISE), '-C', str(ROOT), '-E', 'hermes']
-      hermes_env = dict(environment, MISE_ENV='hermes')
-      run('Hermes declaration trust', [*hermes_mise, 'trust', str(hermes_declaration)], env=hermes_env)
-      run('Hermes initial install task', [*hermes_mise, 'run', 'hermes:install', '--yes'], env=hermes_env)
     stage = 'macOS settings'
     with sudo_authentication():
       run('mise macOS defaults', [*mise, 'bootstrap', 'macos', 'defaults', 'apply', '--yes'])
@@ -240,7 +229,7 @@ def setup(configurations):
         run(f'macOS supplement {name}', ['/bin/bash', str(ROOT / 'scripts/macos-settings.sh'), name, '--yes'])
     print('Setup complete: ' + ', '.join(completed))
     print('Restart the Mac to reflect macOS settings such as the Dock layout and to start the new login shell.')
-    print('No services were restarted. Install or restart the Hermes gateway explicitly with hermes gateway when needed.')
+    print('No services were restarted.')
   except BaseException:
     print(f"Setup stopped at {stage}. Completed: {', '.join(completed) or 'none'}", file=sys.stderr)
     print('Setup is non-atomic. Inspect partial changes; no automatic retry or rollback was attempted.', file=sys.stderr)

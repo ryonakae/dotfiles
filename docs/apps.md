@@ -7,7 +7,6 @@
 - [T3 Code](#t3-code)
 - [Claude Code](#claude-code)
 - [OpenCode](#opencode)
-- [Hermes](#hermes)
 - [CuaDriver](#cuadriver)
 - [Cua Spaces](#cua-spaces)
 - [Unity CLI](#unity-cli)
@@ -60,59 +59,6 @@ opencode auth login nous --method key
 
 T3 Code では **Settings → Providers → OpenCode → Refresh provider status** を実行し、モデル一覧の **Nous Portal** からモデルを選択する。表示されない場合は、OpenCode で推論と一覧更新をせずに 30 秒待ち、再度更新する。[T3 Code の更新手順](https://github.com/pingdotgg/t3code/blob/v0.1.10/docs/user/providers-opencode.md#refresh-models-commands-and-skills)
 
-## Hermes
-
-CLI・gateway は `~/.hermes/.env` の[環境変数](secrets.md#hermes-に渡す)を起動時に読み込む。gateway は Hermes 標準の launchd サービスで動かす。
-
-### 初回設定と起動
-
-環境変数、Hermes の認証・設定を準備する。`openai-codex` を使う場合は `~/.codex` の認証も復元する。
-
-取得元は `ryonakae/hermes-agent` の `ryonakae` ブランチ、配置先は `~/Dev/personal/hermes-agent`。`private` を選択した setup は未導入時だけ導入する。
-
-本体だけを初回導入する場合は、通常端末でルートと Hermes 用の宣言を確認してから実行する。
-
-```fish
-mise -C ~/dotfiles -E hermes trust ~/dotfiles/mise.toml
-mise -C ~/dotfiles -E hermes trust ~/dotfiles/mise.hermes.toml
-mise -C ~/dotfiles -E hermes run hermes:install
-```
-
-表示された取得元・revision・導入段階を確認して進める。途中状態や未知の実体で止まった場合は、[Hermes の復旧](troubleshooting.md#hermes-の導入更新が途中で止まった)へ進む。導入処理は gateway を登録しない。
-
-gateway を launchd に登録して起動する。
-
-```fish
-hermes gateway install
-hermes gateway status
-```
-
-以後の起動・停止・再起動は `hermes gateway start|stop|restart` を使う。
-
-### Hermes を停止・更新する
-
-本体更新は全体 setup と分けて行う。利用中の CLI を終了し、gateway が稼働中なら `hermes gateway stop` で先に止める。
-
-```fish
-mise -C ~/dotfiles -E hermes run hermes:update
-```
-
-対象と表示された revision・段階を確認して進める。
-
-成功後に `git -C ~/Dev/personal/hermes-agent rev-parse HEAD` と CLI の起動を確認する。依存の fallback が表示された場合は警告を確認する。更新のために止めた gateway は `hermes gateway start` で再開する。
-
-### Google Workspace
-
-ユーザー用 `~/.config/gws` とは認証を分け、Hermes 用に必要な権限だけを付与する。
-
-```fish
-env GOOGLE_WORKSPACE_CLI_CONFIG_DIR="$HOME/.hermes/gws" \
-    GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file \
-    gws auth login
-```
-
-ログインが成功したら、稼働中の gateway を `hermes gateway restart` で再起動する。
-
 ## CuaDriver
 
 本体は Homebrew 管理。初回のアクセシビリティ・画面収録の許可と daemon 起動は[公式 Quickstart](https://cua.ai/docs/cua-driver/quickstart)に従う。
@@ -140,20 +86,6 @@ Claude Code・OpenCode・Antigravity CLI の MCP 定義は dotfiles 管理。新
 Codex の `~/.codex/config.toml` は管理外。MCP 定義もこの実ファイルで設定する。
 
 Claude Code は [Launch arguments の `--mcp-config`](#claude-code) で `~/.claude/mcp.json` を読み込む。
-
-Hermes の `~/.hermes/config.yaml` は管理外。既存の設定に次を追加・統合する。
-
-```yaml
-mcp_servers:
-  cua:
-    command: cua
-    args: [daemon, mcp, --permissions, "spaces:all"]
-skills:
-  external_dirs:
-    - ~/.agents/skills
-```
-
-Hermes は対話セッションの `/reload-mcp` で反映する。
 
 反映後は各エージェントの MCP 一覧に `cua`、スキル一覧に `cua-spaces` があることを確認する。プロジェクト内でも既存の MCP・スキルが残っていることを確認する。
 

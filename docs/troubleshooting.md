@@ -64,62 +64,15 @@ setup の `Completed` に `link verification` があり、共通 runtime 導入�
 env MISE_ENV= /opt/homebrew/bin/mise -C ~ install node python ruby bun aqua:aws/aws-cli
 ```
 
-設定済みの版を導入する。setup 時と同じ `MISE_DATA_DIR` を使い、カスタム指定がある場合は保持する。成功しても後続の Hermes・macOS 設定は未実施なので、次の手順へ進む。
+設定済みの版を導入する。setup 時と同じ `MISE_DATA_DIR` を使い、カスタム指定がある場合は保持する。成功しても後続の macOS 設定は未実施なので、次の手順へ進む。
 
 ### runtime 復旧後の残りを完了する
 
-`Completed` を確認し、未完了の段階だけを順に実行する。各操作が成功してから次へ進む。以下の Hermes 操作は `private` を選択していた場合だけ行う。
+`Completed` を確認し、未完了の段階だけを順に実行する。
 
-1. [Hermes の初回導入 task](apps.md#初回設定と起動)を実行する。ルートと Hermes 用宣言が未 trust なら、内容を確認して先に trust する。
-
-```fish
-mise -C ~/dotfiles -E hermes run hermes:install
-```
-
-途中状態で止まったら、下の[導入・更新の復旧](#hermes-の導入更新が途中で止まった)へ進む。
-
-2. [macOS の部分操作](usage.md#macos-設定を適用する)で、当初選択した構成の defaults と電源設定を完了する。`default` を選択していた場合は、ログインシェルも `mise -C ~/dotfiles -E default bootstrap user apply` で変更する。
+[macOS の部分操作](usage.md#macos-設定を適用する)で、当初選択した構成の defaults と電源設定を完了する。`default` を選択していた場合は、ログインシェルも `mise -C ~/dotfiles -E default bootstrap user apply` で変更する。
 
 残りの段階が完了してから、[初回セットアップの再起動以降](setup.md#6-mac-を再起動する)へ戻る。
-
-## Hermes の導入・更新が途中で止まった
-
-成功した段階と失敗したコマンドをログで確認する。
-
-取得元・branch・HEAD・作業差分を確認する。想定外の origin、別 branch、dirty checkout、symlink があれば、その変更の扱いを決めるまで進めない。
-
-```fish
-git -C ~/Dev/personal/hermes-agent remote get-url origin
-git -C ~/Dev/personal/hermes-agent branch --show-current
-git -C ~/Dev/personal/hermes-agent rev-parse HEAD
-git -C ~/Dev/personal/hermes-agent status --short
-```
-
-想定する取得元は `https://github.com/ryonakae/hermes-agent.git`、branch は `ryonakae`。
-
-checkout が正常で、依存の導入だけ失敗した例では、原因を解消してから同じ HEAD の installer を次のように呼ぶ。通常端末で実行し、利用中の CLI・サービスは先に停止する。
-
-```fish
-bash ~/Dev/personal/hermes-agent/scripts/install.sh --stage python-deps \
-  --dir ~/Dev/personal/hermes-agent --hermes-home ~/.hermes --branch ryonakae
-```
-
-成功したら未完了の `products` を実行し、launcher と `~/.local/bin/hermes*` を生成する。そこだけが失敗していた場合は、依存の段階を繰り返さずここから再開する。
-
-```fish
-env SHELL=/opt/homebrew/bin/fish bash ~/Dev/personal/hermes-agent/scripts/install.sh --stage products \
-  --dir ~/Dev/personal/hermes-agent --hermes-home ~/.hermes --branch ryonakae
-```
-
-対象の段階がすべて成功してから完了記録を更新し、初回導入 task が完了済みと判定することを確認する。
-
-```fish
-bash ~/Dev/personal/hermes-agent/scripts/install.sh --stage complete \
-  --dir ~/Dev/personal/hermes-agent --hermes-home ~/.hermes --branch ryonakae
-mise -C ~/dotfiles -E hermes run hermes:install
-```
-
-初回 setup の続きなら[残りの段階](#runtime-復旧後の残りを完了する)へ戻る。更新だった場合は CLI の起動を確認してから、更新のために止めたサービスだけ再開する。
 
 ## fish に切り替わらない
 
@@ -133,7 +86,6 @@ setup のログインシェル変更が失敗した場合は、`/opt/homebrew/bi
 
 - Homebrew：formula / cask の提供版と実際の解決先を確認する。
 - mise：共通設定の exact pin と `mise which` を確認する。
-- Hermes：`git -C ~/Dev/personal/hermes-agent rev-parse HEAD` と `~/.local/bin/hermes` の参照先を確認し、別の `hermes` が PATH で先に選ばれていないか確認する。
 
 ## 会社が管理するアプリをスキップする
 

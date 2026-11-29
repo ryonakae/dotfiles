@@ -10,7 +10,6 @@
 | Node・Python などの版を変える | [ランタイム](#ランタイムの版を変える) |
 | macOS 設定を適用する | [macOS](#macos-設定を適用する) |
 | 外部スキル・plugin を更新する | [外部リポジトリ](#外部スキルと-plugin-を更新する) |
-| Hermes を更新・開始・停止する | [Hermes](apps.md#hermes-を停止更新する) |
 
 コマンドは通常の端末で実行する。全体導入が必要な場合だけ、[setup](setup.md#5-アプリと設定を導入する)を実行する。
 
@@ -108,8 +107,6 @@ mise -C ~/dotfiles -E default,private bootstrap repos update
 mise -C ~/dotfiles -E default,private dot apply --dry-run
 mise -C ~/dotfiles -E default,private dot apply
 ```
-
-この repos 更新に Hermes は含まれない。本体は[専用 task](apps.md#hermes-を停止更新する)で更新する。
 
 更新予定と配置予定を確認する。対象を絞る場合は `bootstrap repos update PATH` で宣言済み checkout を指定する。
 

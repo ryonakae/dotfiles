@@ -7,7 +7,6 @@ API キーなどの秘密は Git に入れない。値の控えは 1Password に
 | 使う場所 | 置き場所 |
 |---|---|
 | T3 Code から起動するエージェント | T3 Code の provider ごとの Environment variables |
-| Hermes の CLI・gateway | `~/.hermes/.env` |
 | 各プロジェクト | プロジェクト直下の `.env`（Git 管理外）と、値のない `.env.example` |
 
 各エージェントの OAuth 認証は、ここでは扱わない。
@@ -34,21 +33,6 @@ jq '.providerInstances | map_values(.environment)' ~/.t3/userdata/settings.json
 エージェントが `env` などで環境変数を表示すると、その出力は T3 Code の会話履歴に平文で残る。値を出力させない。
 
 値を変えたら、その provider の新しいスレッドから反映される。ターミナルから直接起動したエージェントには渡らないので、API キーが必要な作業は T3 Code から行う。
-
-## Hermes に渡す
-
-Hermes は `~/.hermes/.env` を起動時に読み込む。Git 管理外の実ファイルとして作り、他のユーザーから読めないようにする。
-
-```sh
-touch "$HOME/.hermes/.env"
-chmod 600 "$HOME/.hermes/.env"
-```
-
-`KEY=value` の形式で値を書く。変更後は gateway を再起動する。
-
-```fish
-hermes gateway restart
-```
 
 ## プロジェクトで使う
 
