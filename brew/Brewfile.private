@@ -4,5 +4,6 @@ cask_args appdir: "/Applications"
 cask "air-video-server-hd"
 cask "private-internet-access"
 cask "timemachineeditor"
+cask "transmission"
 
 mas "EdgeView 2", id: 1206246482

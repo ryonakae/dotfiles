@@ -1,3 +1,4 @@
+tap "saffsanity/sill"
 tap "trasta298/tap"
 
 brew "actionlint"
@@ -82,11 +83,13 @@ cask "raycast"
 cask "readdle-spark"
 cask "rectangle"
 cask "sf-symbols"
+cask "saffsanity/sill/sill", trusted: true
 cask "slack"
 cask "smoothcsv"
 cask "sourcetree"
 cask "spotify"
 cask "tailscale-app"
+cask "t3-code"
 cask "thaw@beta"
 cask "the-unarchiver"
 cask "transmit"

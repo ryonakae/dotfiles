@@ -1,1 +1,2 @@
-# Work adds no applications.
+cask_args appdir: "/Applications"
+cask "grok-bot"
