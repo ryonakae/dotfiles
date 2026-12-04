@@ -10,7 +10,7 @@ macOS の開発環境と AI エージェントの個人設定。
 
 | 場所 | 内容 |
 |---|---|
-| `config/` | HOME へリンクする設定ファイルの正本。fish・Ghostty・Karabiner・各エージェントの設定と、共通ランタイムの版 |
+| `config/` | HOME へリンクする設定ファイルの正本。fish・Karabiner・各エージェントの設定と、共通ランタイムの版 |
 | `brew/` | 構成別の Brewfile |
 | `mise.<構成>.toml` | 構成別の設定リンク・外部リポジトリ・macOS 設定の宣言 |
 | `scripts/` | setup の入口と補助スクリプト |
