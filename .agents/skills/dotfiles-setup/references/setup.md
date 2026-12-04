@@ -11,7 +11,6 @@
 | 共通 runtime | `config/.config/mise/config.base.toml`。mise の exact 版 |
 | 外部スキル・fish / Yazi plugin | 構成別 mise の repos と配置宣言（fish は glob、他は選択） |
 | macOS preferences | 構成別 mise の defaults と `scripts/macos-settings.sh` |
-| T3 Code | `config/.t3/userdata/settings.json`。キーバインド・秘密・state・client / desktop 設定は管理外 |
 
 - Bash / fish / mise / usage は Homebrew。mise は更新可能だが、共通 runtime の指定版は setup で変更しない。Intel 用 Homebrew は追加しない。
 - 標準 Bundle で導入・更新し、`--no-upgrade` や自動 cleanup は使わない。宣言削除をアンインストールとみなさず、対象を指定して削除する。PostgreSQL のデータ・サービスや未宣言アプリをついでに削除・停止しない。

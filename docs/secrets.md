@@ -18,7 +18,7 @@ T3 Code はログインシェルの環境変数を一部しか引き継がない
 1. T3 Code の **Settings → Providers** で対象の provider（Claude、Codex など）を開く。
 2. **Environment variables** に変数名と値を入力し、**Sensitive** をオンにして保存する。
 
-Sensitive の値は `~/.t3/userdata/secrets/` に保存され、dotfiles で管理する `settings.json` には値の入っていない項目だけが書かれる。保存後に次を実行し、登録した変数の `value` が空で `valueRedacted` が `true` になっていることを確認する。
+Sensitive の値は `~/.t3/userdata/secrets/` に保存され、`settings.json` には値の入っていない項目だけが書かれる。保存後に次を実行し、登録した変数の `value` が空で `valueRedacted` が `true` になっていることを確認する。
 
 ```sh
 jq '.providerInstances | map_values(.environment)' ~/.t3/userdata/settings.json

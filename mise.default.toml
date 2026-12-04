@@ -16,7 +16,6 @@
 "~/.agents" = { source = "config/.agents", mode = "symlink-each", manifest = "git", exclude = ["skills"] }
 "~/.claude" = { source = "config/.claude", mode = "symlink-each", manifest = "git", exclude = ["skills"] }
 "~/.gemini" = { source = "config/.gemini", mode = "symlink-each", manifest = "git" }
-"~/.t3/userdata/settings.json" = "config/.t3/userdata/settings.json"
 
 # Shared agent instructions
 "~/.claude/CLAUDE.md" = "config/.agents/AGENTS.md"
