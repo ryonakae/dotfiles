@@ -40,6 +40,8 @@ worktree の作成に push・PR 作成・マージは含めない。それらは
 
 `scripts` に `runOnWorktreeCreate` が有効なものがあれば、worktree の準備は整備済みとして手順4へ進む。
 
+リポジトリの `t3.json` や AGENTS.md に準備スクリプトの記述があっても、`t3.json` の `scripts` はプロジェクト設定へインポートするまで実行されない。登録済みかの判断には `t3_project_read` の `scripts` だけを使う。`t3.json` にあって `scripts` にない場合は、未整備として扱い、手順6のうち `scripts` への登録だけを提案する。
+
 ## 3. 準備が要るリポジトリかを確かめる
 
 準備スクリプトが登録されていない場合だけ、次の兆候を確認する。
