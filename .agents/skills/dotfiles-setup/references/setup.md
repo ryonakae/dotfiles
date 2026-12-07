@@ -4,7 +4,7 @@
 
 ## 管理元と変更範囲
 
-| 対象 | 正本・管理主体 |
+| 対象 | 定義場所・管理方法 |
 |---|---|
 | 通常 CLI / GUI / App Store アプリ | `brew/Brewfile.{default,private,work}`（標準 Homebrew Bundle） |
 | 通常設定・自作スクリプト・自作スキル | `config/` と構成別 `mise.<name>.toml` の配置宣言 |
@@ -12,7 +12,7 @@
 | 外部スキル・fish / Yazi plugin | 構成別 `mise.<name>.toml` の `[bootstrap.repos]` と配置宣言（fish は glob、他は明示選択） |
 | macOS preferences | 構成別 `mise.<name>.toml` の defaults と `scripts/macos-settings.sh` |
 
-- Bash / fish / mise / usage は Homebrew で管理する。mise 本体は更新可能だが、共通 runtime の指定版は setup で変更しない。Intel 用 Homebrew は追加しない。
+- Bash / fish / mise / usage は Homebrew で管理する。mise 本体は更新可能だが、共通 runtime の固定バージョンは setup で変更しない。Intel 用 Homebrew は追加しない。
 - アプリは標準 `brew bundle` で導入・更新し、`--no-upgrade` や自動 cleanup は使わない。そのため `Brewfile` から宣言を消しても導入済みアプリは残る。撤去は対象を個別に指定して行い、PostgreSQL のデータ・サービスや未宣言アプリへ波及させない。
 
 ## setup を変更するとき
@@ -22,7 +22,7 @@
 - 対象 checkout と `-E` で構成を固定し、継承された `MISE_ENV` や別 cwd からの起動による追加構成・プロジェクト設定の混入を防ぐ。
 - 確認プロンプトは「最初の全体承認」と「dry-run 後の配置承認」の 2 回とし、補助スクリプトを単独実行したときの確認も残す。
 - 外部 source の初回取得前には clone 先がまだ存在しないため、full dry-run の事前成功を必須にしない。
-- 包括的な `mise upgrade`、サービスの自動停止・再開、Dock や端末の自動再起動、cleanup は setup に追加しない。macOS 設定の画面反映は完了時に Mac の再起動を案内し、setup の再実行を無変更の冪等操作とは説明しない。
+- 一括の `mise upgrade`、サービスの自動停止・再開、Dock や端末の自動再起動、cleanup は setup に追加しない。macOS 設定の画面反映は完了時に Mac の再起動を案内し、setup の再実行を無変更の冪等操作とは説明しない。
 
 ## 実機へ適用するとき
 
@@ -36,7 +36,7 @@
 ### sudo 認証
 
 - 承認後、最初の昇格直前に標準 `sudo` で認証し、昇格が必要な処理の間だけキャッシュを維持して、完了・エラー・割り込み時に維持処理を終了する。パスワード保存、`expect`、`sudoers` 変更、全体 root 実行は行わない。
-- cask 導入などがキャッシュを失効させて更新に失敗した場合は、警告して維持処理を止め、setup 自体は続ける。実行中の `sudo` は通常どおり入力を求め、次の `sudo` 段階は入口と同じ標準認証で再入力する。
+- cask 導入などがキャッシュを失効させて更新に失敗した場合は、警告して維持処理を止め、setup 自体は続ける。実行中の `sudo` は通常どおり入力を求め、次の `sudo` 段階は最初の昇格時と同じ標準認証で再入力する。
 
 ### 失敗と復旧
 
@@ -57,7 +57,7 @@
 
 ## 外部・自作スキル
 
-更新手順の正本は [外部スキルと plugin](../../../../docs/usage.md#外部スキルと-plugin-を更新する)。
+更新手順は [外部スキルと plugin](../../../../docs/usage.md#外部スキルと-plugin-を更新する) を参照する。
 
 - 外部スキルは `[bootstrap.repos]` で取得元・ブランチを宣言し、`[dotfiles]` で必要なものだけ明示配置する。同一 repository は共通 checkout を使い、専用 lock・独自 updater・`npx skills` は使わない。
 - 新規スキルを自動追加せず、自作スキルが所有する宛先へ二重配置しない。また、repos 宣言の削除だけではローカル checkout を削除しない。
@@ -66,10 +66,10 @@
 
 ## shell・ランタイム・plugin
 
-- 対話シェルは Homebrew fish と plugin 初期化を使い、`mise` / `zoxide` の二重 activation を避ける。非対話実行や `launchd` は明示 PATH と mise shims を使い、プロジェクトごとの版選択と起動 cwd を維持する。Cua installer 等の既存 PATH 追加や `~/.local/bin`・universal PATH を一括削除・変更しない。
+- 対話シェルは Homebrew fish と plugin 初期化を使い、`mise` / `zoxide` の二重 activation を避ける。非対話実行や `launchd` は明示 PATH と mise shims を使い、プロジェクトごとのバージョン選択と起動 cwd を維持する。Cua installer 等の既存 PATH 追加や `~/.local/bin`・universal PATH を一括削除・変更しない。
 - 宣言済み方式と別の plugin manager を重ねない。fish plugin は `~/.local/share/fish-plugins/` を glob で全配置するため repos 宣言だけで足り、Yazi plugin は共通 checkout から使うものだけ明示配置する。
 - 共通 runtime の exact pin、Ruby の `compile = true` とビルド依存を維持する。AWS CLI は `aqua:aws/aws-cli`（`symlink_bins = true`、同梱 Python 使用）で管理し、Homebrew へ重複宣言せず `~/.aws` を保持する。
-- ツールの版確認では「最新版・解決先・使用版・管理元の提供版」を区別する。更新実行と希望版の取得・動作成功を混同せず、更新後も希望版に届かない場合は対応を相談する。
+- ツールのバージョン確認では「上流の最新版・パスの解決先・現在の使用バージョン・管理元の提供バージョン」を区別する。更新を実行したことと希望バージョンが動作することは別なので、更新後も希望バージョンに届かない場合は対応を相談する。
 
 ## T3 Code と macOS 設定
 

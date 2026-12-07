@@ -3,7 +3,7 @@ name: commit-push
 description: >-
   変更を安全に stage し、作業テーマ単位の atomic commit にまとめ、必要なら push する。
   ユーザーが commit-push の実行を明示したとき、「コミットして」「コミットして push して」「commit-only で」のように
-  commit 実行を明示的に頼んだとき、または他のスキルから手順の正本として参照されたときに使う。
+  commit 実行を明示的に頼んだとき、または他のスキルから手順の参照先として呼ばれたときに使う。
   作業完了に伴う暗黙の commit、push だけの依頼、方法の相談や説明には使わない。
 ---
 

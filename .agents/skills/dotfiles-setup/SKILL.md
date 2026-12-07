@@ -3,13 +3,13 @@ name: dotfiles-setup
 description: >-
   ryonakae/dotfiles の macOS 環境を導入・更新・復元するための運用スキル。
   この dotfiles の Homebrew / Brewfile / mise 設定変更、パッケージ追加、外部スキル・plugin の取得と配置、
-  setup、配置（symlink）の追加・削除、ツールの版確認・更新相談、別 Mac への復元、適用失敗への対応で使う。
+  setup、配置（symlink）の追加・削除、ツールのバージョン確認・更新相談、別 Mac への復元、適用失敗への対応で使う。
   別プロジェクトの環境構築には使わない。
 ---
 
 # dotfiles-setup
 
-`ryonakae/dotfiles` の変更・適用・復旧を扱う。編集と検証の共通規則はルートの `AGENTS.md`、管理元ごとの詳細な運用条件は [references/setup.md](references/setup.md)、ユーザーへ案内する操作手順は `docs/` を正本とする。
+`ryonakae/dotfiles` の変更・適用・復旧を扱う。編集と検証の共通規則はルートの `AGENTS.md`、管理元ごとの詳細な運用条件は [references/setup.md](references/setup.md)、ユーザーへ案内する操作手順は `docs/` を参照する。
 
 ## 基本原則
 
@@ -23,7 +23,7 @@ description: >-
 
 ## ユーザーへ案内する手順
 
-| 目的 | 正本 |
+| 目的 | 手順書 |
 |---|---|
 | 新しい Mac の導入 | [初回セットアップ](../../../docs/setup.md) |
 | 設定・アプリ・runtime・macOS の更新 | [日常操作](../../../docs/usage.md) |

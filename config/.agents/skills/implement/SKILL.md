@@ -1,7 +1,7 @@
 ---
 name: implement
 description: >-
-  確定した要件を実装し、検証、atomic commit、独立レビュー、計画アーカイブ、最終 push までを完遂する。
+  確定した要件を実装し、検証、atomic commit、独立レビュー、計画アーカイブ、最終 push までを一貫して行う。
   ユーザーが implement スキルの実行を明示したとき、「この Plan を実装して」のように承認済み Plan の実行を指示したとき、
   または「計画を作らずそのまま実装して」と明示したときに使う。
   一般的な小規模修正、要件・設計が未確定の依頼、調査、レビュー、計画作成・説明だけには使わない。
@@ -10,7 +10,7 @@ compatibility: Git リポジトリと、tdd・commit-push スキル、独立し�
 
 # Implement
 
-確定した要件を、検証と独立レビューを通過した状態で remote へ反映する。テスト駆動の進め方は `tdd`、staging・commit・文書更新は [commit-push](../commit-push/SKILL.md) を正本として委譲し、このスキルは実行順序、承認範囲、reviewer との契約、停止条件、完了報告を定める。
+確定した要件を、検証と独立レビューを通過した状態で remote へ反映する。テスト駆動の進め方は `tdd`、staging・commit・文書更新は [commit-push](../commit-push/SKILL.md) に委譲し、このスキルは実行順序、承認範囲、reviewer との契約、停止条件、完了報告を定める。
 
 ## 原則
 

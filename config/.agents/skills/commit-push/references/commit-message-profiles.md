@@ -12,7 +12,7 @@
 
 現在適用されている上位指示に完全な commit trailer（または一意に導出できる生成規則）がある場合はその値だけを使い、ない場合だけ選択した profile の fallback commit trailer を使う。
 
-上位指示の trailer と fallback trailer は併用せず、自動付与する帰属 trailer は最大 1 件とする。上位指示の trailer を使う場合でも、選択した profile の subject / body 追加ルールは適用する。
+上位指示の trailer と fallback trailer は併用せず、自動付与する attribution trailer は最大 1 件とする。上位指示の trailer を使う場合でも、選択した profile の subject / body 追加ルールは適用する。
 
 ## 書式
 
@@ -44,4 +44,4 @@
 - 適用条件: 他の profile に確信を持って一致しないとき
 - fallback commit trailer: なし
 - subject/body 追加ルール: 実行環境の固有名詞を commit message に含めない
-- 適用例: 帰属規則を持たない runtime から呼び出したとき
+- 適用例: attribution 規則を持たない runtime から呼び出したとき

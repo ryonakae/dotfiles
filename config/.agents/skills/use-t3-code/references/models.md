@@ -69,7 +69,7 @@
 
 ### 比較ルールと参照元
 
-- **同日再取得**: 指標の版（例: Terminal-Bench 4.0 → 4.1）が変わるため、根拠欄の保存値と新モデルの値を直接比較しない。更新時は現行の代表モデルも同日に同じ比較ページから再取得し、同一条件で比較する。未掲載値の補間や他世代からの流用はしない。
+- **同日再取得**: 指標のバージョン（例: Terminal-Bench 4.0 → 4.1）が変わるため、根拠欄の保存値と新モデルの値を直接比較しない。更新時は現行の代表モデルも同日に同じ比較ページから再取得し、同一条件で比較する。未掲載値の補間や他世代からの流用はしない。
 - **参照元**: [Artificial Analysis](https://artificialanalysis.ai/)（[評価方法](https://artificialanalysis.ai/methodology/intelligence-benchmarking)、[Claude Code と Codex の比較](https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex)）
 - **effort 別比較ページの URL 規則**: リリースページ URL の末尾を `<m>`（例: `gpt-6-1-terra`、`claude-fable-5-2`、`gemini-4-neon`）とする。比較ページの列は URL の順序ではなく見出しの順に並ぶ点に注意する。
   - Codex・Claude: `https://artificialanalysis.ai/models/comparisons/<m>-low-vs-<m>-medium`（low・medium）、`<m>-high-vs-<m>-xhigh`（high・xhigh）、`<m>-vs-<m>-low`（max）
