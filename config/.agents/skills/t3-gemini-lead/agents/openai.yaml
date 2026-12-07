@@ -1,0 +1,7 @@
+interface:
+  display_name: "t3-gemini-lead"
+  short_description: "Balance direct work and delegation when leading with Gemini"
+  default_prompt: "Use $t3-gemini-lead to coordinate direct work and subagent delegation in this Gemini-led session."
+
+policy:
+  allow_implicit_invocation: false

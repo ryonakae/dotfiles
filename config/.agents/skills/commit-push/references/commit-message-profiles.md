@@ -1,29 +1,22 @@
 # コミットメッセージ profile 一覧
 
-`commit-push` はこのファイルを読んで、コミットメッセージ生成時に使う profile を 1 つ選ぶ。
+`commit-push` がコミットメッセージ生成時に参照し、現在の実行環境に合う profile を 1 つ選ぶための定義。
 
 ## 選択順
 
-1. env marker で確定できる profile
-2. 実行中エージェントが自分の runtime identity から確信を持てる profile
+1. 環境変数（env marker）で確定できる profile
+2. 実行中エージェントが自身の runtime identity から確信を持てる profile
 3. `generic-fallback`
 
 ## trailer の解決
 
-profile は選択順で 1 つ選ぶ。そのうえで、現在適用されている上位指示に完全な commit trailer、または一意に trailer を導出できる生成規則があれば、その値だけを使う。該当する上位指示がない場合は、選択した profile の fallback commit trailer を使う。
+現在適用されている上位指示に完全な commit trailer（または一意に導出できる生成規則）がある場合はその値だけを使い、ない場合だけ選択した profile の fallback commit trailer を使う。
 
-上位指示の trailer と profile の fallback commit trailer は併用しない。自動付与するエージェント帰属 trailer は最大 1 件とする。上位指示の trailer を使う場合も、選択した profile の subject/body 追加ルールは適用する。
+上位指示の trailer と fallback trailer は併用せず、自動付与する帰属 trailer は最大 1 件とする。上位指示の trailer を使う場合でも、選択した profile の subject / body 追加ルールは適用する。
 
 ## 書式
 
-1 profile = 1 見出しとし、各 profile に以下を書く。
-
-- 適用条件
-- fallback commit trailer
-- subject/body 追加ルール
-- 適用例
-
-`generic-fallback` は必ず残す。追加 profile を作る場合も同じ書式にそろえる。
+1 profile につき 1 見出しとし、適用条件・fallback commit trailer・subject/body 追加ルール・適用例を記載する。`generic-fallback` は常に残す。
 
 ## `claude-code`
 
@@ -34,21 +27,21 @@ profile は選択順で 1 つ選ぶ。そのうえで、現在適用されてい
 
 ## `codex`
 
-- 適用条件: env marker では確定できないが、実行中エージェントが自分を Codex と確信できる
+- 適用条件: env marker では確定できないが、実行中エージェントが自身を Codex と確信できる
 - fallback commit trailer: `Co-Authored-By: Codex <codex@users.noreply.github.com>`
 - subject/body 追加ルール: なし
-- 適用例: Codex から共通 skill を実行したとき
+- 適用例: Codex から共通スキルを実行したとき
 
 ## `github-copilot`
 
-- 適用条件: env marker では確定できないが、実行中エージェントが自分を GitHub Copilot と確信できる
+- 適用条件: env marker では確定できないが、実行中エージェントが自身を GitHub Copilot と確信できる
 - fallback commit trailer: `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>`
 - subject/body 追加ルール: なし
-- 適用例: GitHub Copilot Coding Agent から共通 skill を実行したとき
+- 適用例: GitHub Copilot Coding Agent から共通スキルを実行したとき
 
 ## `generic-fallback`
 
-- 適用条件: 他の profile に確信を持って一致できないとき
+- 適用条件: 他の profile に確信を持って一致しないとき
 - fallback commit trailer: なし
 - subject/body 追加ルール: 実行環境の固有名詞を commit message に含めない
-- 適用例: 実行中エージェントを明示できない runtime から呼び出したとき
+- 適用例: 帰属規則を持たない runtime から呼び出したとき
