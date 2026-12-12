@@ -11,7 +11,7 @@
 | `codex` | `gpt-6-luna` | GPT | 軽量 | `reasoningEffort` | `low` / `medium` / `—` | 超軽量・最速（26 秒/task、価格比 0.03）。単純な抽出・分類向け | 2026-10-31 |
 | `codex` | `gpt-6.1-terra` | GPT | 軽量 | `reasoningEffort` | `low` / `medium` / `—` | 軽量下限を満たし高速（Terminal-Bench 15・FrontierCode 24・GDP.pdf 26、48 秒/task） | 2026-10-31 |
 | `codex` | `gpt-6.2-sol` | GPT | 標準 | `reasoningEffort` | `medium` / `high` / `—` | Codex 評価で low→medium が +8 点、medium→high は最大 +5 点（FrontierCode 36・Terminal-Bench 49） | 2026-11-18 |
-| `codex` | `gpt-6.2-astra` | GPT | 最上位 | `reasoningEffort` | `high` / `xhigh` / `max` | Codex 評価で medium→high が Terminal-Bench +6 点（FrontierCode 42・Terminal-Bench 60） | 2026-11-18 |
+| `codex` | `gpt-6.3-astra` | GPT | 最上位 | `reasoningEffort` | `high` / `—` / `high` | Codex 評価で high は FrontierCode 44・Terminal-Bench 67。xhigh・max でも両指標の差は各 1 点以内 | 2026-12-12 |
 | `claudeAgent` | `claude-haiku-5-5` | Claude | 軽量 | `effort` | `low` / `medium` / `—` | Claude 系の軽量高速候補（Terminal-Bench 13・GDP.pdf 11、115 秒/task、価格比 0.02） | 2026-10-31 |
 | `claudeAgent` | `claude-sonnet-5-5` | Claude | 標準 | `effort` | `high` / `xhigh` / `—` | GPT 系親に対する別系統の標準候補（Terminal-Bench 44・FrontierCode 26） | 2026-10-31 |
 | `claudeAgent` | `claude-opus-5-5` | Claude | 最上位 | `effort` | `high` / `xhigh` / `max` | Claude 系の最上位候補（価格比 0.64、Terminal-Bench 57・FrontierCode 36） | 2026-10-31 |
