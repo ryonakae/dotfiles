@@ -10,14 +10,14 @@
 |---|---|---|---|---|---|---|---|
 | `codex` | `gpt-6-luna` | GPT | 軽量 | `reasoningEffort` | `medium` / `high` / `—` | 価格比 0.043。単体 low→medium で FrontierCode 2→13 | 2026-12-22 |
 | `codex` | `gpt-6.1-terra` | GPT | 標準 | `reasoningEffort` | `medium` / `high` / `—` | 価格比 0.169。単体 medium で 35 / 32 | 2026-12-22 |
-| `codex` | `gpt-6.2-sol` | GPT | 最上位 | `reasoningEffort` | `high` / `—` / `high` | 価格比 0.393。Codex high で 38 / 54、max で 42 / 58 | 2026-12-22 |
-| `codex` | `gpt-6.3-astra` | GPT | 最上位 | `reasoningEffort` | `high` / `—` / `high` | 価格比 1。Codex high で 44 / 67、max で 45 / 66 | 2026-12-22 |
-| `claudeAgent` | `claude-opus-5-6` | Claude | 最上位 | `effort` | `high` / `—` / `high` | 価格比 0.352。Claude Code high で 54 / 65、max で 53 / 69 | 2026-12-22 |
+| `codex` | `gpt-6.2-sol` | GPT | 最上位 | `reasoningEffort` | `medium` / `high` / `high` | 価格比 0.393。Codex high で 38 / 54、max で 42 / 58 | 2026-12-22 |
+| `codex` | `gpt-6.3-astra` | GPT | 最上位 | `reasoningEffort` | `medium` / `high` / `high` | 価格比 1。Codex high で 44 / 67、max で 45 / 66 | 2026-12-22 |
+| `claudeAgent` | `claude-opus-5-6` | Claude | 最上位 | `effort` | `medium` / `high` / `high` | 価格比 0.352。Claude Code high で 54 / 65、max で 53 / 69 | 2026-12-22 |
 | `claudeAgent` | `claude-sonnet-5-6` | Claude | 標準 | `effort` | `medium` / `high` / `—` | 価格比 0.161。Claude Code medium で 43 / 57、high で 51 / 58 | 2026-12-22 |
 | `claudeAgent` | `claude-haiku-5-5` | Claude | 軽量 | `effort` | `low` / `medium` / `—` | 価格比 0.100。単体 low で 8 / 13、177 秒/task | 2026-12-22 |
-| `claudeAgent` | `claude-fable-5-2` | Claude | 最上位 | `effort` | `high` / `—` / `high` | 価格比 1。Claude Code medium→high で FrontierCode 36→49 | 2026-12-22 |
+| `claudeAgent` | `claude-fable-5-2` | Claude | 最上位 | `effort` | `medium` / `high` / `high` | 価格比 1。Claude Code medium→high で FrontierCode 36→49 | 2026-12-22 |
 | `antigravity` | `gemini-4-neon` | Gemini | 標準 | `thought_level` | `medium` / `high` / `—` | 価格比 0.290。単体 medium で 37 / 55、記事執筆・構成検討用 | 2026-12-22 |
-| `antigravity` | `gemini-4-carbon` | Gemini | 最上位 | `thought_level` | `high` / `—` / `high` | 価格比 1。単体 high で 41 / 66、最大 effort は high | 2026-12-22 |
+| `antigravity` | `gemini-4-carbon` | Gemini | 最上位 | `thought_level` | `medium` / `high` / `high` | 価格比 1。単体 high で 41 / 66、最大 effort は high | 2026-12-22 |
 | `antigravity` | `gemini-4-hydrogen` | Gemini | 軽量 | `thought_level` | `medium` / `high` / `—` | 価格比 0.1199。単体 low→medium で FrontierCode 9→32 | 2026-12-22 |
 | `antigravity` | `gemini-helium` | Gemini | 標準 | `thought_level` | `high` / `xhigh` / `—` | 価格比 0.1208。単体 medium→high で 24 / 39→37 / 58 | 2026-12-22 |
 
@@ -25,10 +25,14 @@
 
 ### `delegate_task` の指定例
 
-通常・難所委譲の例:
+通常・難所委譲の例（`medium` 開始、複雑な設計判断や原因不明の不具合のみ `high` を指定）:
 
 ```json
 { "providerInstanceId": "codex", "model": "gpt-6.1-terra", "options": { "reasoningEffort": "medium" } }
+```
+
+```json
+{ "providerInstanceId": "claudeAgent", "model": "claude-opus-5-6", "options": { "effort": "medium" } }
 ```
 
 ```json
@@ -99,4 +103,4 @@
   - 軽量: `0.12 未満`（ぶれ幅を超える下限を満たす候補から秒/task が最小のものを採用）
   - 標準: `0.12 以上 0.3 未満`
   - 最上位: `0.3 以上`
-- **effort 選定**: 開始レベル（軽量＝`low`、標準＝`medium`、最上位＝`high`）から 1 段上でぶれ幅を超える伸びがあれば 1 段上を既定にする。「引き上げ」列には不足時の再試行先を書き、伸びが頭打ちになる水準を「打ち止め」列へ記録する。
+- **effort 選定**: 開始レベル（軽量＝`low`、標準・最上位＝`medium`）を基準とし、軽量・標準で 1 段上にぶれ幅を超える伸びがあれば 1 段上を既定にする。最上位ティアは過剰思考とレイテンシを抑えるため通常作業の既定を `medium` とし、複雑な設計判断・原因調査や不足時の引き上げ先を「引き上げ」列へ、伸びが頭打ちになる水準を「打ち止め」列へ記録する。

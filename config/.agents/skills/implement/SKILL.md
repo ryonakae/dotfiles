@@ -54,7 +54,7 @@ Plan の Task、または Direct mode のレビュー可能な成果物単位ご
 
 1. **実装と検証**: 自動テストで観測できる振る舞いは `tdd` を読み、Red → Green を vertical slice ごとに進める。合意済みの test seam は確認済みとして扱い、seam の選択が公開 interface やテスト範囲を変える場合は確認する。文書・設定・生成物には Red を強制せず、構文検査や差分比較など最も近い検証を使う。
 2. **self-review**: 同じ context で要件適合、スコープ逸脱、明白な欠陥、テスト漏れを見直し、必要な refactor をここで行う。独立レビューへ整理前のコードを持ち込むと、reviewer の注意が要件適合から逸れる。
-3. **focused validation**: 成果物に最も近い検証を実行する。
+3. **focused validation**: 成果物に最も近い検証を 1 回実行し、入力が変わっていない成功済み検証は再実行しない。小規模な成果物では self-review と focused validation をまとめて行ってよい。
 4. **Plan の更新（Plan mode）**: 変更ファイル、判断に影響する軽微な差分、validation 結果だけを該当 Task に反映し、チェック状態を更新する。`Requirements`、`Out of Scope`、`Contract` はユーザー承認なしに変更しない。
 5. **local commit**: [commit-push](../commit-push/SKILL.md) の `commit-only` を使い、この成果物、`commit-push` が `doc-updater` 経由で更新した文書、Plan 更新だけを local atomic commit にする。実装・focused validation の完了と独立レビューの完了は区別して記録する。
 6. **段階的な独立レビュー**: 機能の一区切りやコンポーネント間の契約が成立したまとまりで独立レビューへ出す。小さな関連 commit はまとめてよく、全実装完了まで先送りしない。
@@ -105,7 +105,7 @@ reviewer には指摘を `blocking/high` / `decision required` / `medium/low` / 
 
 全成果物の実装後、有効な途中レビューを再利用しつつ、未レビュー差分・単位間の統合・後続変更が波及した箇所だけを追加レビューする。`blocking/high` と `decision required` がすべて解消されたら最終検証へ進む。
 
-- Plan やプロジェクト標準の local validation（test、lint、typecheck、build のうち非対話・非破壊のもの）が揃っていることを確認し、入力と対象挙動が変わっていない成功済みの結果は再利用する。
+- Plan やプロジェクト標準の local validation（test、lint、typecheck、build のうち非対話・非破壊のもの）が揃っていることを確認し、入力と対象挙動が変わっていない成功済みの結果は再利用する。最終 HEAD の検証が通っていれば完了とし、頼まれていない比較・ベンチマーク・再検証ループは行わない。
 - 未実施の必須 validation、変更で無効になった検証、承認範囲内の外部・手動確認を実行する。実装内容の修正が必要になった場合は「修正サイクル」と同じ手順・停止条件で扱う。
 - full suite の失敗が base commit でも再現し今回の変更と無関係と分かっても、勝手に自動修正・N/A 化・成功扱いにせず、受入条件の扱いをユーザーへ確認する。
 
