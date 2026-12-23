@@ -30,6 +30,8 @@ Zed は `zed` コマンドが PATH にあれば、T3 Code の「エディタで�
 
 ## Claude Code
 
+[Cua Spaces](#cua-spaces) を使う Mac だけで設定する。`cua` コマンドがない Mac で設定すると、MCP サーバーの起動エラーになる。
+
 dotfiles 管理の MCP 定義 `~/.claude/mcp.json` を読ませるため、T3 Code の **Settings → Providers → Claude** の **Launch arguments** に `--mcp-config` と絶対パスを指定する。`~` は展開されない。
 
 ```text
