@@ -58,7 +58,7 @@ T3 Code が注入する指示に、この環境での判断基準と運用を補
 
 ## 回答の HTML 表示
 
-回答を HTML で表示する場合は、`html_preview` で確認し、`html_render` で会話内に表示する。配色、書体、余白は `html_render` のスタイル指示に従う。
+判断用 UI・UI 案、画像の対比、グラフ・チャート、比較表・マトリクス、構成図・フロー・依存関係を示すときは、Markdown の表やテキスト図で済ませず `html_preview` と `html_render` で積極的に描画する。短い回答、単純な確認・進捗報告、ファイルリンクやコマンドの提示が主目的の回答はテキストで返す。具体的な対象と運用上の注意は [references/html-render.md](references/html-render.md) に従う。
 
 ## 資料
 
@@ -72,3 +72,4 @@ T3 Code が注入する指示に、この環境での判断基準と運用を補
 | worktree の提案・作成・初期整備 | [t3-worktree](../t3-worktree/SKILL.md) スキル |
 | PR の作成・マージ、マージ後のブランチと子スレッドの片付け（明示依頼時のみ） | [t3-merge](../t3-merge/SKILL.md) スキル |
 | スレッドの settle・unsettle・archive・unarchive、付随物の片付け | [references/thread-lifecycle.md](references/thread-lifecycle.md) |
+| 回答の HTML 表示（UI 案、グラフ、比較表、図解の描画と運用） | [references/html-render.md](references/html-render.md) |
