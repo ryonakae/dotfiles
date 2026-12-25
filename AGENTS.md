@@ -12,7 +12,7 @@ macOS 用の個人設定。ユーザー向け手順は [README.md](README.md) �
 - 秘密を含まない設定や配置定義は Git 管理する。マシン固有値・秘密は Git 管理外の実ファイルへ置き、値のない `*.example` だけを管理する。
 - 共通エージェント指示は `config/.agents/AGENTS.md` に置く。各エージェント側の symlink を実ファイルに置き換えない。
 - T3 Code の設定（`settings.json` を含む）・secrets・state は管理対象に加えない。T3 がマシン固有の値を同じファイルへ書き込むため。
-- T3 Code で変更をコミット・push したら、操作中の PC 以外の、dotfiles を利用している PC にも同期し、対象ファイルと HOME 側の参照への反映を確認する。別マシンの操作には [use-t3-code の Linked environment 手順](config/.agents/skills/use-t3-code/references/linked-environments.md)を使う。commit-only・同期不要の指定は優先する。接続不能、未コミット変更との衝突、追加の設定移行がある場合はその PC への同期を止め、未完了の理由を報告する。
+- T3 Code で変更をコミット・push したら、[dotfiles-sync](.agents/skills/dotfiles-sync/SKILL.md) に従い、操作中の PC 以外の dotfiles 利用 PC へも同期し、対象ファイルと HOME 側の参照への反映を確認する（commit-only・同期不要の指定は優先）。
 
 ## 検証
 
