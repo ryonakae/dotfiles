@@ -31,9 +31,9 @@ description: >-
 ## 3. 同期先 PC での手順
 
 1. リポジトリの `origin`・現在ブランチ・`HEAD`・`git status --short` を確認する。
-2. `git fetch origin` を実行し、次で取り込む。
-   - 目標 commit がすでに `HEAD` の祖先（または一致）なら何もしない。
-   - 対象ブランチ上で `HEAD` が目標 commit の祖先かつ作業ツリーが衝突しないなら `git merge --ff-only <目標commit>` で取り込む。
+2. 先に目標 commit がすでにローカルに存在して `HEAD` に含まれているか（`git merge-base --is-ancestor <目標commit> HEAD`）を確認する。
+   - すでに含まれていれば `git fetch`・マージは不要のため次へ進む（T3 Code の `autoPull` で取り込み済みの環境で不要な fetch を避ける）。
+   - 未到達なら `git fetch origin` を実行し、対象ブランチ上で `HEAD` が目標 commit の祖先かつ作業ツリーが衝突しない場合のみ `git merge --ff-only <目標commit>` で取り込む。
    - 未コミット変更との衝突、履歴の分岐、別ブランチにいる場合は、自動 stash・reset・clean・force を行わず、既存変更を保持したまま停止して状態を報告する。
 3. 変更種別に応じて HOME 側へ反映する。
    - **本文編集のみ**: 既存 symlink 経由で即時反映されるため `mise apply` は実行しない。
