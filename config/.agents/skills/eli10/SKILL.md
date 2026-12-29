@@ -20,5 +20,5 @@ disable-model-invocation: true
 
 ## 出力形式
 
-- HTML 表示が使える環境では、大きな図解と短い文で構成した HTML で描画する。
+- HTML 表示が使える環境では、[assets/template.html](assets/template.html) をベースに、全体像の図解（SVG 等）・中核の因果ステップ・具体例と境界ケースを構成して描画する。CSS・クラス名・配色トークン・余白はテンプレートのまま維持し、図解の中身だけトピックに合わせて作成する。
 - HTML 表示が使えない環境では、構造図と短い段落の Markdown で説明する。

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* Host CSS variables take precedence; fallbacks keep standalone rendering readable */
+  :root {
+    --t-fg: var(--foreground, #111827);
+    --t-muted: var(--muted-foreground, #6b7280);
+    --t-card: var(--card, #ffffff);
+    --t-subtle: var(--secondary, #f3f4f6);
+    --t-code: var(--code-background, #f3f4f6);
+    --t-border: var(--border, #e5e7eb);
+    --t-accent: var(--accent, #2563eb);
+    --t-accent-bg: var(--accent-surface, rgba(37, 99, 235, 0.12));
+    --t-success: var(--success, #16a34a);
+    --t-warning: var(--warning, #d97706);
+    --t-warning-bg: var(--warning-surface, rgba(217, 119, 6, 0.12));
+    --t-danger: var(--destructive, #dc2626);
+    --t-danger-bg: var(--destructive-surface, rgba(220, 38, 38, 0.12));
+    --t-radius: var(--radius, 10px);
+    --t-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --t-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --t-fg: var(--foreground, #f3f4f6);
+      --t-muted: var(--muted-foreground, #9ca3af);
+      --t-card: var(--card, #18181b);
+      --t-subtle: var(--secondary, #27272a);
+      --t-code: var(--code-background, #27272a);
+      --t-border: var(--border, #3f3f46);
+      --t-accent: var(--accent, #60a5fa);
+      --t-accent-bg: var(--accent-surface, rgba(96, 165, 250, 0.16));
+      --t-success: var(--success, #4ade80);
+      --t-warning: var(--warning, #fbbf24);
+      --t-warning-bg: var(--warning-surface, rgba(251, 191, 36, 0.16));
+      --t-danger: var(--destructive, #f87171);
+      --t-danger-bg: var(--destructive-surface, rgba(248, 113, 113, 0.16));
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--t-font);
+    color: var(--t-fg);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .wya { display: flex; flex-direction: column; gap: 12px; }
+
+  .goal-bar {
+    background: var(--t-card);
+    border: 1px solid var(--t-border);
+    border-left: 3px solid var(--t-accent);
+    border-radius: var(--t-radius);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--t-muted);
+  }
+  .goal-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--t-fg);
+  }
+
+  .panel {
+    background: var(--t-card);
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+    padding: 14px 16px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--t-muted);
+    margin-bottom: 12px;
+  }
+
+  /* Vertical timeline */
+  .timeline {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .tl-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 0 12px;
+    padding-bottom: 12px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .tl-rail::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: -12px;
+    width: 2px;
+    background: var(--t-border);
+    border-radius: 1px;
+  }
+  .tl-item:last-child .tl-rail::after { display: none; }
+  .tl-item.is-done .tl-rail::after { background: var(--t-success); opacity: 0.55; }
+  .tl-item.is-active .tl-rail::after {
+    background: linear-gradient(to bottom, var(--t-accent), var(--t-border));
+  }
+  .tl-item.is-parallel .tl-rail::after {
+    background: none;
+    border-left: 2px dashed var(--t-border);
+    width: 0;
+  }
+
+  .tl-node {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: var(--t-card);
+  }
+  .tl-item.is-done .tl-node {
+    background: var(--t-subtle);
+    color: var(--t-success);
+    border: 1.5px solid var(--t-success);
+  }
+  .tl-item.is-active .tl-node {
+    background: var(--t-accent);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--t-accent-bg);
+  }
+  .tl-item.is-waiting .tl-node {
+    background: var(--t-warning-bg);
+    color: var(--t-warning);
+    border: 1.5px solid var(--t-warning);
+  }
+  .tl-item.is-todo .tl-node {
+    background: var(--t-card);
+    color: var(--t-muted);
+    border: 1.5px solid var(--t-border);
+  }
+  .tl-item.is-unknown .tl-node {
+    background: var(--t-card);
+    color: var(--t-muted);
+    border: 1.5px dashed var(--t-border);
+  }
+  .tl-item.is-issue .tl-node {
+    background: var(--t-danger);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--t-danger-bg);
+  }
+
+  .tl-content {
+    min-width: 0;
+    padding: 2px 0 4px;
+  }
+  .tl-item.is-active .tl-content {
+    background: var(--t-accent-bg);
+    border: 1px solid var(--t-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: -4px;
+  }
+  .tl-item.is-issue .tl-content {
+    background: var(--t-danger-bg);
+    border: 1px solid var(--t-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: -4px;
+  }
+  .tl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tl-name {
+    font-weight: 600;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .tl-item.is-done .tl-name,
+  .tl-item.is-todo .tl-name {
+    color: var(--t-muted);
+    font-weight: 500;
+  }
+  .tl-note {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--t-muted);
+  }
+
+  .badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-active { background: var(--t-card); color: var(--t-accent); border: 1px solid var(--t-border); }
+  .badge-waiting { background: var(--t-warning-bg); color: var(--t-warning); }
+  .badge-todo { background: var(--t-subtle); color: var(--t-muted); }
+  .badge-unknown { background: var(--t-subtle); color: var(--t-muted); border: 1px dashed var(--t-border); }
+  .badge-issue { background: var(--t-danger-bg); color: var(--t-danger); }
+  .badge-parallel { background: var(--t-subtle); color: var(--t-muted); font-size: 10.5px; }
+
+  /* Perspective blocks */
+  .summary-text { font-size: 13px; color: var(--t-fg); }
+  .summary-meta { margin-top: 6px; font-size: 12px; color: var(--t-muted); }
+
+  .kv-list {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 6px 12px;
+    font-size: 12.5px;
+  }
+  .kv-key { color: var(--t-muted); font-weight: 600; }
+  .kv-val { color: var(--t-fg); }
+
+  .todo-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--t-muted);
+    margin: 10px 0 6px;
+  }
+  .todo-group-label:first-of-type { margin-top: 0; }
+  .todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    counter-reset: item;
+  }
+  .todo-item {
+    counter-increment: item;
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--t-subtle);
+    border: 1px solid var(--t-border);
+  }
+  .todo-item::before {
+    content: counter(item);
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--t-card);
+    border: 1px solid var(--t-border);
+    color: var(--t-fg);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .todo-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .todo-title { font-weight: 600; font-size: 12.5px; }
+  .todo-meta { font-size: 12px; color: var(--t-muted); }
+
+  .empty-state {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--t-subtle);
+    border: 1px solid var(--t-border);
+    font-size: 12.5px;
+  }
+
+  code {
+    font-family: var(--t-mono);
+    font-size: 11.5px;
+    background: var(--t-code);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wya">
+  <div class="goal-bar">
+    <span class="kicker">wya / 目的</span>
+    <div class="goal-text">{{GOAL}}</div>
+  </div>
+
+  <!-- States: is-done (✓), is-active (●), is-waiting (⏸), is-todo (empty), is-unknown (?), is-issue (!) -->
+  <!-- Add is-parallel + badge-parallel for concurrent steps -->
+  <div class="panel">
+    <div class="panel-title">主要工程</div>
+    <ol class="timeline">
+      <li class="tl-item is-done">
+        <div class="tl-rail"><span class="tl-node">✓</span></div>
+        <div class="tl-content">
+          <div class="tl-head">
+            <span class="tl-name">{{DONE_PHASE}}</span>
+          </div>
+        </div>
+      </li>
+      <li class="tl-item is-active">
+        <div class="tl-rail"><span class="tl-node">●</span></div>
+        <div class="tl-content">
+          <div class="tl-head">
+            <span class="tl-name">{{ACTIVE_PHASE}}</span>
+            <div class="badges">
+              <span class="badge badge-active">{{STATE_LABEL}}</span>
+            </div>
+          </div>
+          <div class="tl-note">{{PROGRESS_AND_REMAINING}}</div>
+        </div>
+      </li>
+      <li class="tl-item is-todo">
+        <div class="tl-rail"><span class="tl-node"></span></div>
+        <div class="tl-content">
+          <div class="tl-head">
+            <span class="tl-name">{{TODO_PHASE}}</span>
+            <div class="badges">
+              <span class="badge badge-todo">未着手</span>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <!-- Keep ONLY the panel matching the user's intent: 現在 / 次の一手 / 残対応 -->
+
+  <!-- Option 1: 現在 -->
+  <div class="panel">
+    <div class="panel-title">現在</div>
+    <div class="summary-text">{{CURRENT_SUMMARY}}</div>
+    <div class="summary-meta">{{CURRENT_EVIDENCE}}</div>
+  </div>
+
+  <!-- Option 2: 次の一手 -->
+  <div class="panel">
+    <div class="panel-title">次の一手</div>
+    <div class="kv-list">
+      <div class="kv-key">対象工程</div>
+      <div class="kv-val">{{TARGET_PHASE}}</div>
+      <div class="kv-key">理由</div>
+      <div class="kv-val">{{REASON}}</div>
+      <div class="kv-key">完了条件</div>
+      <div class="kv-val">{{DONE_CRITERIA}}</div>
+      <div class="kv-key">要判断事項</div>
+      <div class="kv-val">{{DECISION_NEEDED}}</div>
+    </div>
+  </div>
+
+  <!-- Option 3: 残対応 -->
+  <div class="panel">
+    <div class="panel-title">残対応</div>
+    <div class="todo-group-label">今必要</div>
+    <ol class="todo-list">
+      <li class="todo-item">
+        <div class="todo-body">
+          <div class="todo-title">{{ITEM_TITLE}}</div>
+          <div class="todo-meta">{{EVIDENCE_AND_IMPACT}}</div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* Host CSS variables take precedence; fallbacks keep standalone rendering readable */
+  :root {
+    --t-fg: var(--foreground, #111827);
+    --t-muted: var(--muted-foreground, #6b7280);
+    --t-card: var(--card, #ffffff);
+    --t-subtle: var(--secondary, #f3f4f6);
+    --t-code: var(--code-background, #f3f4f6);
+    --t-border: var(--border, #e5e7eb);
+    --t-accent: var(--accent, #2563eb);
+    --t-accent-bg: var(--accent-surface, rgba(37, 99, 235, 0.12));
+    --t-success: var(--success, #16a34a);
+    --t-warning: var(--warning, #d97706);
+    --t-warning-bg: var(--warning-surface, rgba(217, 119, 6, 0.12));
+    --t-radius: var(--radius, 10px);
+    --t-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --t-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --t-fg: var(--foreground, #f3f4f6);
+      --t-muted: var(--muted-foreground, #9ca3af);
+      --t-card: var(--card, #18181b);
+      --t-subtle: var(--secondary, #27272a);
+      --t-code: var(--code-background, #27272a);
+      --t-border: var(--border, #3f3f46);
+      --t-accent: var(--accent, #60a5fa);
+      --t-accent-bg: var(--accent-surface, rgba(96, 165, 250, 0.16));
+      --t-success: var(--success, #4ade80);
+      --t-warning: var(--warning, #fbbf24);
+      --t-warning-bg: var(--warning-surface, rgba(251, 191, 36, 0.16));
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--t-font);
+    color: var(--t-fg);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .eli10 { display: flex; flex-direction: column; gap: 14px; }
+
+  .hero {
+    background: var(--t-card);
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--t-accent);
+  }
+  .hero-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hero-lead {
+    font-size: 13.5px;
+    color: var(--t-muted);
+  }
+
+  .section {
+    background: var(--t-card);
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--t-muted);
+  }
+
+  /* Diagram canvas: use var(--t-*) tokens inside SVG for light/dark parity */
+  .diagram-frame {
+    background: var(--t-subtle);
+    border: 1px solid var(--t-border);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  .diagram-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 660px;
+    margin: 0 auto;
+  }
+  .caption {
+    font-size: 12px;
+    color: var(--t-muted);
+  }
+
+  /* Causal steps */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--t-subtle);
+    border: 1px solid var(--t-border);
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--t-accent-bg);
+    color: var(--t-accent);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-body { display: flex; flex-direction: column; gap: 2px; }
+  .step-title { font-weight: 600; font-size: 13px; }
+  .step-desc { font-size: 12.5px; color: var(--t-muted); }
+
+  /* Examples & edge cases */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .box {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--t-subtle);
+    border: 1px solid var(--t-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .box-edge {
+    background: var(--t-warning-bg);
+    border-color: var(--t-border);
+  }
+  .box-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--t-muted);
+  }
+  .box-edge .box-label { color: var(--t-warning); }
+  .box-text { font-size: 12.5px; }
+
+  code {
+    font-family: var(--t-mono);
+    font-size: 12px;
+    background: var(--t-code);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="eli10">
+  <div class="hero">
+    <span class="kicker">eli10</span>
+    <div class="hero-title">{{TOPIC_TITLE}}</div>
+    <div class="hero-lead">{{ONE_SENTENCE_ESSENCE}}</div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">1. 全体像</span>
+    </div>
+    <div class="diagram-frame">
+      <!-- Draw a topic-specific SVG here using var(--t-fg), var(--t-muted), var(--t-card), var(--t-border), var(--t-accent), var(--t-accent-bg) -->
+      {{OVERVIEW_SVG}}
+    </div>
+    <div class="caption">{{OVERVIEW_CAPTION}}</div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">2. 中核となる因果関係</span>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <div class="step-body">
+          <div class="step-title">{{STEP_1_TITLE}}</div>
+          <div class="step-desc">{{STEP_1_DESC}}</div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div class="step-body">
+          <div class="step-title">{{STEP_2_TITLE}}</div>
+          <div class="step-desc">{{STEP_2_DESC}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">3. 具体例と境界ケース</span>
+    </div>
+    <div class="split">
+      <div class="box">
+        <span class="box-label">具体例</span>
+        <div class="box-text">{{EXAMPLE_TEXT}}</div>
+      </div>
+      <div class="box box-edge">
+        <span class="box-label">境界ケース（{{EDGE_TITLE}}）</span>
+        <div class="box-text">{{EDGE_TEXT}}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
